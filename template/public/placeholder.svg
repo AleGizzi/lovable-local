@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="hsl(240 10% 94%)"/>
+  <path d="M300 380 L400 260 L500 380 Z" fill="hsl(240 8% 78%)"/>
+  <circle cx="330" cy="230" r="40" fill="hsl(240 8% 78%)"/>
+  <text x="400" y="470" text-anchor="middle" font-family="sans-serif" font-size="24" fill="hsl(240 6% 55%)">placeholder</text>
+</svg>

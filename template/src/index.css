@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design system: all colors as HSL semantic tokens. Components must reference
+   these via Tailwind classes (bg-background, text-primary, ...) — never raw colors. */
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 8%;
+
+    --primary: 258 84% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 250 40% 96%;
+    --secondary-foreground: 250 30% 20%;
+
+    --muted: 240 10% 96%;
+    --muted-foreground: 240 6% 44%;
+
+    --accent: 258 70% 95%;
+    --accent-foreground: 258 60% 35%;
+
+    --destructive: 0 78% 52%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 12% 90%;
+    --input: 240 12% 90%;
+    --ring: 258 84% 58%;
+
+    --radius: 0.6rem;
+
+    --gradient-primary: linear-gradient(135deg, hsl(258 84% 58%), hsl(280 75% 55%));
+    --shadow-elegant: 0 10px 30px -10px hsl(258 84% 58% / 0.25);
+  }
+
+  .dark {
+    --background: 240 12% 7%;
+    --foreground: 240 10% 96%;
+
+    --card: 240 12% 9%;
+    --card-foreground: 240 10% 96%;
+
+    --popover: 240 12% 9%;
+    --popover-foreground: 240 10% 96%;
+
+    --primary: 258 84% 66%;
+    --primary-foreground: 240 12% 7%;
+
+    --secondary: 240 10% 15%;
+    --secondary-foreground: 240 10% 90%;
+
+    --muted: 240 10% 14%;
+    --muted-foreground: 240 8% 60%;
+
+    --accent: 258 40% 20%;
+    --accent-foreground: 258 70% 85%;
+
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 10% 18%;
+    --input: 240 10% 18%;
+    --ring: 258 84% 66%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(258 84% 66%), hsl(280 75% 60%));
+    --shadow-elegant: 0 10px 30px -10px hsl(258 84% 66% / 0.35);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "lovable-local",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local-first Lovable clone powered by Ollama / LM Studio",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "setup": "npm install && npm --prefix template install",
+    "dev": "concurrently -k -n server,web -c blue,magenta \"npm --workspace server run dev\" \"npm --workspace web run dev\"",
+    "typecheck": "npm --workspace server run typecheck && npm --workspace web run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

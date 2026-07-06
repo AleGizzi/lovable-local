@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My App</title>
+    <meta name="description" content="Built with Lovable Local" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // Lovable Local console relay (preview:console) — do not remove.
+      (function () {
+        var q = [], ws;
+        function push(level, args) {
+          q.push({ level: level, text: args.map(function (a) { try { return typeof a === "string" ? a : JSON.stringify(a); } catch (e) { return String(a); } }).join(" "), ts: Date.now() });
+          if (q.length > 200) q.splice(0, q.length - 200);
+        }
+        ["log", "warn", "error", "info"].forEach(function (l) {
+          var orig = console[l];
+          console[l] = function () { push(l, [].slice.call(arguments)); orig.apply(console, arguments); };
+        });
+        window.addEventListener("error", function (e) { push("error", [e.message + " @ " + (e.filename || "?") + ":" + e.lineno]); });
+        window.addEventListener("unhandledrejection", function (e) { push("error", ["Unhandled rejection: " + e.reason]); });
+        var f = window.fetch;
+        window.fetch = function () {
+          var a = arguments;
+          return f.apply(window, a).then(
+            function (r) { if (!r.ok) push("network", [r.status + " " + a[0]]); return r; },
+            function (err) { push("network", ["FAILED " + a[0] + " " + err]); throw err; }
+          );
+        };
+        function connect() {
+          try { ws = new WebSocket("ws://localhost:__ORCHESTRATOR_PORT__/ws?preview=__PROJECT_ID__"); } catch (e) { return; }
+          ws.onclose = function () { setTimeout(connect, 3000); };
+        }
+        connect();
+        setInterval(function () {
+          if (ws && ws.readyState === 1 && q.length) ws.send(JSON.stringify({ type: "preview:console", entries: q.splice(0) }));
+        }, 1000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
