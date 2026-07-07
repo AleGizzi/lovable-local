@@ -1,0 +1,9 @@
+node_modules
+*/node_modules
+template/node_modules
+workspace
+data
+web/dist
+.git
+*.log
+.env

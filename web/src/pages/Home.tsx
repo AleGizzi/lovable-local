@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, type Project } from "../api";
+import SetupWizard from "../components/SetupWizard";
 
 interface Settings {
   baseUrl: string;
@@ -17,12 +18,14 @@ export default function Home() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [models, setModels] = useState<{ id: string; size?: string }[]>([]);
   const [llmError, setLlmError] = useState("");
+  const [wizard, setWizard] = useState(false);
   const nav = useNavigate();
 
   const refresh = () => api<Project[]>("/projects").then(setProjects).catch(() => {});
 
   useEffect(() => {
     refresh();
+    api<{ done: boolean }>("/setup").then((s) => setWizard(!s.done)).catch(() => {});
     api<Settings>("/settings").then(setSettings).catch(() => {});
     api<{ id: string; size?: string }[]>("/models")
       .then((m) => {
@@ -64,7 +67,13 @@ export default function Home() {
 
   return (
     <div className="home">
-      <h1>Lovable Local</h1>
+      {wizard && <SetupWizard onClose={() => { setWizard(false); window.location.reload(); }} />}
+      <h1>
+        Lovable Local
+        <button style={{ float: "right", fontSize: 13 }} onClick={() => setWizard(true)}>
+          ⚙ Setup wizard
+        </button>
+      </h1>
       <p className="sub">Describe an app. Watch it get built — entirely on your machine.</p>
 
       <div className="toolbar">

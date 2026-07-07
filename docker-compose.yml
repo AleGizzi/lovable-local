@@ -1,0 +1,52 @@
+# Lovable Local — one command on Windows / macOS / Linux:
+#   docker compose up -d
+# then open http://localhost:3939 — the setup wizard walks you through models.
+#
+# A dedicated Ollama container is included. Pull models into it with:
+#   docker exec -it lovable-ollama ollama pull qwen2.5-coder:14b
+#
+# To use Ollama/LM Studio running on the HOST instead, comment out the ollama
+# service and set:  LLM_BASE_URL=http://host.docker.internal:11434/v1
+services:
+  app:
+    build: .
+    container_name: lovable-local
+    ports:
+      - "3939:3939" # builder UI + API
+      - "4100-4199:4100-4199" # live previews of generated apps
+    environment:
+      - LLM_BASE_URL=http://ollama:11434/v1
+      - LLM_MODEL=qwen2.5-coder:14b
+    volumes:
+      - workspace:/app/workspace
+      - app_data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # lets the app reach a host-side runtime too
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: lovable-ollama
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      - OLLAMA_CONTEXT_LENGTH=32768
+    # Uncomment to reach this Ollama from the host too (conflicts with a native install):
+    # ports:
+    #   - "11434:11434"
+    restart: unless-stopped
+    # NVIDIA GPU acceleration (requires nvidia-container-toolkit):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  workspace:
+  app_data:
+  ollama_models:

@@ -41,15 +41,35 @@ lovable-local/
 └── docs/            # The specs
 ```
 
-## Quickstart
+## Quickstart (Docker — recommended)
+
+```bash
+docker compose up -d
+```
+
+Open **http://localhost:3939**. A bundled Ollama container is included; the first-run
+**setup wizard** detects your hardware, walks you through installing a runtime if needed,
+lists installed models with a "can my PC run this?" verdict, and recommends the best one.
+Pull models into the bundled Ollama with:
+
+```bash
+docker exec -it lovable-ollama ollama pull qwen2.5-coder:14b
+```
+
+To use a runtime on the host instead, set `LLM_BASE_URL=http://host.docker.internal:11434/v1`
+in docker-compose.yml — and note a host Ollama must listen beyond loopback
+(`OLLAMA_HOST=0.0.0.0`, e.g. via `systemctl edit ollama`).
+
+## Quickstart (native)
 
 ```bash
 npm run setup        # installs root workspaces + template deps
 npm run dev          # starts orchestrator (:3939) + builder UI (:5599)
 ```
 
-Open **http://localhost:5599**, create a project, and prompt away. Preview apps run on
-ports 4100-4199. Settings (LLM base URL, model, context size) are editable on the home page.
+Open **http://localhost:5599** — the setup wizard appears on first run. Preview apps run
+on ports 4100-4199. Settings (LLM base URL, model, context size, polish passes) are
+editable on the home page.
 
 Prerequisites: Node ≥ 18, git, and Ollama (`ollama serve`) **or** LM Studio with its
 local server enabled. Pull a coding model — `qwen2.5-coder:14b` minimum recommended;

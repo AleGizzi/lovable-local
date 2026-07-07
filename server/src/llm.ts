@@ -88,15 +88,27 @@ export async function* chatStream(
   }
 }
 
-export async function listModels(s: Settings): Promise<{ id: string; size?: string }[]> {
+export async function listModels(s: Settings): Promise<{ id: string; size?: string; sizeBytes?: number }[]> {
   if (isOllama(s.baseUrl)) {
     const res = await fetch(`${ollamaOrigin(s.baseUrl)}/api/tags`);
     const data = (await res.json()) as { models: { name: string; size: number }[] };
-    return data.models.map((m) => ({ id: m.name, size: `${(m.size / 1e9).toFixed(1)} GB` }));
+    return data.models.map((m) => ({ id: m.name, size: `${(m.size / 1e9).toFixed(1)} GB`, sizeBytes: m.size }));
   }
   const res = await fetch(`${s.baseUrl.replace(/\/$/, "")}/models`, {
     headers: { authorization: `Bearer ${s.apiKey}` },
   });
+  const data = (await res.json()) as { data: { id: string }[] };
+  return data.data.map((m) => ({ id: m.id }));
+}
+
+/** List models from an arbitrary origin (used by the setup wizard before settings exist). */
+export async function listModelsAt(origin: string): Promise<{ id: string; sizeBytes?: number }[]> {
+  if (origin.includes(":11434") || origin.includes("ollama")) {
+    const res = await fetch(`${origin}/api/tags`, { signal: AbortSignal.timeout(4000) });
+    const data = (await res.json()) as { models: { name: string; size: number }[] };
+    return data.models.map((m) => ({ id: m.name, sizeBytes: m.size }));
+  }
+  const res = await fetch(`${origin}/v1/models`, { signal: AbortSignal.timeout(4000) });
   const data = (await res.json()) as { data: { id: string }[] };
   return data.data.map((m) => ({ id: m.id }));
 }

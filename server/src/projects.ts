@@ -106,9 +106,16 @@ export async function createProject(name: string): Promise<ProjectMeta & { previ
 
   setStatus(id, "installing");
   const templateModules = path.join(TEMPLATE_DIR, "node_modules");
+  const targetModules = path.join(dir, "node_modules");
   if (fs.existsSync(templateModules)) {
-    // hardlink copy: near-instant, no extra disk
-    await exec("cp", ["-al", templateModules, path.join(dir, "node_modules")]);
+    try {
+      // hardlink copy: near-instant, no extra disk
+      await exec("cp", ["-al", templateModules, targetModules]);
+    } catch {
+      // hardlinks cannot cross filesystems (e.g. workspace on a Docker volume) — plain copy
+      await fsp.rm(targetModules, { recursive: true, force: true });
+      await exec("cp", ["-a", templateModules, targetModules], { timeout: 300000 });
+    }
   } else {
     await exec("npm", ["install", "--no-audit", "--no-fund"], { cwd: dir, timeout: 300000 });
   }

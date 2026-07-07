@@ -3,10 +3,11 @@ import { WebSocketServer } from "ws";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { config, loadSettings, saveSettings } from "./config.js";
+import { config, loadSettings, saveSettings, DATA_DIR } from "./config.js";
 import { hub } from "./hub.js";
 import { logsFor } from "./logs.js";
-import { listModels } from "./llm.js";
+import { listModels, listModelsAt } from "./llm.js";
+import * as sysinfo from "./sysinfo.js";
 import * as projects from "./projects.js";
 import { startDevServer, stopDevServer, stopAll, statusOf } from "./proc.js";
 import { runTurn, cancelTurn, isBusy } from "./agent.js";
@@ -124,6 +125,40 @@ app.post<{ Params: { id: string } }>("/api/projects/:id/fix", async (req, reply)
   if (!all.length) return reply.code(400).send({ error: "no captured errors" });
   void runTurn(id, `The app has errors. Diagnose with the debugging tags and fix them:\n${all.join("\n").slice(0, 4000)}`, "build");
   return reply.code(202).send({ ok: true });
+});
+
+// ── setup wizard ─────────────────────────────────────────────────────────────
+const setupFlag = () => path.join(DATA_DIR, "setup-done");
+
+app.get("/api/setup", async () => {
+  const [hw, ollama, lmstudio] = await Promise.all([sysinfo.hardware(), sysinfo.detectOllama(), sysinfo.detectLmStudio()]);
+  let models: sysinfo.AssessedModel[] = [];
+  const origin = ollama.running ? ollama.url : lmstudio.running ? lmstudio.url : null;
+  if (origin) {
+    try {
+      models = sysinfo.assessInstalled(await listModelsAt(origin), hw);
+    } catch {
+      /* provider flapped between probes */
+    }
+  }
+  return {
+    done: fs.existsSync(setupFlag()),
+    hardware: hw,
+    providers: { ollama, lmstudio },
+    models,
+    suggestions: sysinfo.suggestions(hw),
+    guides: sysinfo.INSTALL_GUIDES,
+    settings: loadSettings(),
+  };
+});
+
+app.post<{ Body: { baseUrl: string; model: string } }>("/api/setup/complete", async (req, reply) => {
+  const { baseUrl, model } = req.body ?? {};
+  if (!baseUrl || !model) return reply.code(400).send({ error: "baseUrl and model required" });
+  const next = saveSettings({ baseUrl, model });
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(setupFlag(), new Date().toISOString());
+  return next;
 });
 
 // ── settings / models ────────────────────────────────────────────────────────
